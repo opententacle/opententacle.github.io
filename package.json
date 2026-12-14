@@ -16,7 +16,7 @@
     "dompurify": "^3.3.3",
     "lit": "^3.3.2",
     "marked": "^17.0.5",
-    "posthog-js": "^1.367.0"
+    "posthog-js": "^1.459.1"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.2.4",

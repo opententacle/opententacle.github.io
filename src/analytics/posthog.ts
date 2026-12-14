@@ -8,6 +8,20 @@ let analyticsEnabled = false;
 let currentPathname = "";
 let previousPathname = "";
 
+export type Consent = "granted" | "denied" | "pending";
+
+/**
+ * Name of the consent cookie. It is shared with grid.opententacle.com (same PostHog project,
+ * cookie on `.opententacle.com`), so one choice applies to all OpenTentacle sites.
+ */
+export const CONSENT_COOKIE = "ot_consent";
+
+/**
+ * PostHog (EU) with a consent banner (`cookieless_mode: "on_reject"`):
+ * - pending: PostHog sends nothing and stores nothing.
+ * - granted: cookie-based tracking; the anonymous ID is shared across *.opententacle.com.
+ * - denied: cookieless counting (server-side hash, nothing stored on the device).
+ */
 export function initAnalytics() {
   if (!posthogKey) {
     return;
@@ -16,16 +30,46 @@ export function initAnalytics() {
   posthog.init(posthogKey, {
     api_host: posthogHost,
     autocapture: true,
-    capture_pageview: true,
+    capture_pageview: "history_change",
     capture_pageleave: true,
-    // Cookieless mode: in-memory persistence avoids cookies and local storage.
-    persistence: "memory",
-    person_profiles: "never",
+    cookieless_mode: "on_reject",
+    persistence: "localStorage+cookie",
+    cross_subdomain_cookie: true,
+    cookieWinsOnConflict: true,
+    opt_out_capturing_persistence_type: "cookie",
+    consent_persistence_name: CONSENT_COOKIE,
+    person_profiles: "identified_only",
+    disable_session_recording: true,
+    disable_surveys: true,
+    // No remote config / feature flag calls, so nothing reaches PostHog before consent.
+    advanced_disable_flags: true,
     respect_dnt: true,
-    cookieless_mode: "always",
   });
   analyticsEnabled = true;
   currentPathname = window.location.pathname;
+}
+
+/** Consent state; `undefined` while analytics is off (no key). */
+export function getConsent(): Consent | undefined {
+  return analyticsEnabled ? posthog.get_explicit_consent_status() : undefined;
+}
+
+export function setConsent(granted: boolean) {
+  if (!analyticsEnabled) return;
+  if (granted) {
+    posthog.opt_in_capturing();
+    return;
+  }
+  posthog.opt_out_capturing();
+  // Remove the ID of an earlier "accept" from this device.
+  posthog.persistence?.clear();
+  try {
+    for (const key of Object.keys(sessionStorage)) {
+      if (key.startsWith("ph_")) sessionStorage.removeItem(key);
+    }
+  } catch {
+    // Storage blocked: nothing to remove.
+  }
 }
 
 export function trackRouteChange(pathname: string) {
@@ -34,11 +78,7 @@ export function trackRouteChange(pathname: string) {
   currentPathname = pathname;
 }
 
-export function captureArticleViewed(props: {
-  slug: string;
-  title: string;
-  hasAuthorProfile: boolean;
-}) {
+export function captureArticleViewed(props: { slug: string; title: string; hasAuthorProfile: boolean }) {
   if (!analyticsEnabled) return;
 
   const ref = parseReferrer(document.referrer);

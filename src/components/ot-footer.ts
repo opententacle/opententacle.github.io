@@ -8,6 +8,7 @@ import {
   hrefForImprint,
   hrefForPrivacy,
 } from "../utils/router.js";
+import { CONSENT_OPEN_EVENT } from "./ot-consent.ts";
 
 @customElement("ot-footer")
 export class OtFooter extends LitElement {
@@ -42,6 +43,20 @@ export class OtFooter extends LitElement {
           <a class="site-footer-link" href=${hrefForImprint()} @click=${(e: MouseEvent) => this.onFooterClick("imprint", e)}
             >imprint</a
           >
+          ${
+            import.meta.env.VITE_POSTHOG_KEY
+              ? html`<span class="site-footer-sep" aria-hidden="true">·</span>
+                  <a
+                    class="site-footer-link"
+                    href="#"
+                    @click=${(e: MouseEvent) => {
+                      e.preventDefault();
+                      window.dispatchEvent(new CustomEvent(CONSENT_OPEN_EVENT));
+                    }}
+                    >cookie settings</a
+                  >`
+              : ""
+          }
         </nav>
       </footer>
     `;

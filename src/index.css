@@ -205,6 +205,46 @@ ot-footer .site-footer-sep {
   }
 }
 
+/* ot-consent */
+ot-consent {
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: 1000;
+  display: flex;
+  justify-content: center;
+  padding: 0.75rem;
+  pointer-events: none;
+}
+
+ot-consent .consent {
+  pointer-events: auto;
+  width: 100%;
+  max-width: 44rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--color-surface-card-border);
+  border-radius: 0.75rem;
+  background: color-mix(in srgb, var(--color-page-bg) 92%, var(--palette-primary));
+  box-shadow: 0 0.5rem 2rem var(--color-shadow-modal);
+}
+
+ot-consent .consent-title {
+  margin: 0 0 0.35rem 0;
+  font-size: 1rem;
+}
+
+ot-consent .consent-text {
+  margin: 0 0 0.85rem 0;
+  font-size: 0.9rem;
+  color: var(--color-text-muted);
+}
+
+ot-consent .consent-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.6rem;
+}
+
 /* ot-privacy */
 ot-privacy {
   display: block;
